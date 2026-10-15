@@ -41,6 +41,7 @@
             android:textColor="#666666"
             android:layout_marginBottom="24dp"/>
 
+        <!-- Botón Gestión de Usuarios -->
         <LinearLayout
             android:id="@+id/btnCrudUsuario"
             android:layout_width="match_parent"
@@ -78,6 +79,7 @@
 
         </LinearLayout>
 
+        <!-- Botón Datos de Sensores -->
         <LinearLayout
             android:id="@+id/btnDatosSensores"
             android:layout_width="match_parent"
@@ -115,6 +117,7 @@
 
         </LinearLayout>
 
+        <!-- Botón Información del Desarrollador -->
         <LinearLayout
             android:id="@+id/btnDesarrollador"
             android:layout_width="match_parent"
@@ -149,20 +152,19 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-                <!-- Botón para Cerrar Sesión y volver al Login -->
-             <Button
-                android:id="@+id/btnCerrarSesion"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="24dp"
-                android:backgroundTint="#37474F"
-                android:text="⬅ CERRAR SESIÓN"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-            
-
         </LinearLayout>
+
+        <!-- Botón Independiente para Cerrar Sesión y volver al Login -->
+        <Button
+            android:id="@+id/btnCerrarSesion"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="#37474F"
+            android:text="⬅ CERRAR SESIÓN"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 </ScrollView>
