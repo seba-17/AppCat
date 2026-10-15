@@ -53,7 +53,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Navegación de módulos principales
         findViewById<LinearLayout>(R.id.btnCrudUsuario).setOnClickListener {
             startActivity(Intent(this, MenuGestionUsuariosActivity::class.java))
         }
@@ -64,15 +63,13 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, DesarrolladorActivity::class.java))
         }
 
-        // ==========================================
-        // CERRAR SESIÓN Y CONTROL DE RETROCESO
-        // ==========================================
+        // Botón Cerrar Sesión
         val btnCerrarSesion = findViewById<Button>(R.id.btnCerrarSesion)
         btnCerrarSesion.setOnClickListener {
             confirmarCierreSesion()
         }
 
-        // Evita que deslizar hacia atrás te saque de la aplicación
+        // Control de retroceso para volver al login sin salir de la app
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 confirmarCierreSesion()
@@ -88,13 +85,6 @@ class MainActivity : AppCompatActivity() {
             .setCancelText("Cancelar")
             .setConfirmClickListener { dialog ->
                 dialog.dismissWithAnimation()
-
-                // Limpiar la sesión en memoria
-                UserSession.idUsu = ""
-                UserSession.nombres = ""
-                UserSession.email = ""
-
-                // Redirigir a Iniciar Sesión eliminando la pila de actividades
                 val intent = Intent(this, LoginActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
