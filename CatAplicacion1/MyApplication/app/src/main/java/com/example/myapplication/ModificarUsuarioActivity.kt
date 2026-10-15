@@ -64,7 +64,7 @@ class ModificarUsuarioActivity : AppCompatActivity() {
                         when (response.optString("estado")) {
                             "ok" -> {
                                 dbHelper.modificarLocal(idUsu, nom, ape, email, sincronizado = 1, encolarSync = false)
-                                AlertaHelper.mostrarExito(this, "Actualizado", "Datos modificados correctamente en MySQL.") {
+                                AlertaHelper.mostrarExito(this, "Actualizado", "Datos modificados correctamente.") {
                                     finish()
                                 }
                             }
@@ -106,7 +106,7 @@ class ModificarUsuarioActivity : AppCompatActivity() {
                             { response ->
                                 if (response.optString("estado") == "ok") {
                                     dbHelper.eliminarLocal(idUsu, encolarSync = false)
-                                    AlertaHelper.mostrarExito(this, "Eliminado", "El usuario fue eliminado de MySQL.") {
+                                    AlertaHelper.mostrarExito(this, "Eliminado", "El usuario fue eliminado.") {
                                         finish()
                                     }
                                 } else {
