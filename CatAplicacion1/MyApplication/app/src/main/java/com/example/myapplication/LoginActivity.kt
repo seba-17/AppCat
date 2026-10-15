@@ -74,7 +74,7 @@ class LoginActivity : AppCompatActivity() {
                 btn.isEnabled = true
                 when (response.optString("estado", "0")) {
                     "1" -> {
-                        AlertaHelper.mostrarExito(this, "¡Bienvenido!", "Autenticación exitosa con MySQL AWS.") {
+                        AlertaHelper.mostrarExito(this, "¡Bienvenido!", "Autenticación exitosa.") {
                             startActivity(Intent(this, MainActivity::class.java))
                             finish()
                         }
