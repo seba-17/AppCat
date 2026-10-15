@@ -13,9 +13,9 @@
         android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/vecteezy_black_cat_with_ak47_rifle_68205821"
         android:label="CatAplicación IoT"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@drawable/vecteezy_black_cat_with_ak47_rifle_68205821"
         android:supportsRtl="true"
         android:theme="@style/Theme.MaterialComponents.Light.NoActionBar">
 
@@ -40,3 +40,4 @@
         <activity android:name=".DesarrolladorActivity" />
     </application>
 </manifest>
+
