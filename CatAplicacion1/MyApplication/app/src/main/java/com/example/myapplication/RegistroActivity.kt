@@ -72,7 +72,7 @@ class RegistroActivity : AppCompatActivity() {
                             "ok" -> {
                                 // Guardar también en espejo local como sincronizado (1)
                                 dbHelper.insertarLocal(nom, ape, email, pass, sincronizado = 1, encolarSync = false)
-                                AlertaHelper.mostrarExito(this, "Registro Exitoso", "Usuario registrado correctamente en MySQL AWS.") {
+                                AlertaHelper.mostrarExito(this, "Registro Exitoso", "Usuario registrado correctamente.") {
                                     finish() // Retorna al menú correspondiente (Imagen 7 o Login)
                                 }
                             }
