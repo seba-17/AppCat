@@ -113,14 +113,14 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Ampolleta (Solo Visual) y Linterna (Hardware Real) -->
+    <!-- Botones Interactivos: Estilo Tarjeta con Ampolleta y Linterna -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="horizontal">
 
-        <!-- Ampolleta -->
+        <!-- Ampolleta (Visual) -->
         <LinearLayout
             android:id="@+id/btnAmpolleta"
             android:layout_width="140dp"
@@ -137,7 +137,7 @@
                 android:id="@+id/imgAmpolleta"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:src="@android:drawable/ic_menu_day" />
+                android:src="@android:drawable/ic_menu_manage" />
 
             <TextView
                 android:id="@+id/tvEstadoAmpolleta"
@@ -146,10 +146,11 @@
                 android:layout_marginTop="8dp"
                 android:text="Ampolleta: OFF"
                 android:textColor="#666666"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Linterna Real -->
+        <!-- Linterna (Hardware Real) -->
         <LinearLayout
             android:id="@+id/btnLinterna"
             android:layout_width="140dp"
@@ -165,7 +166,7 @@
                 android:id="@+id/imgLinterna"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:src="@android:drawable/ic_lock_idle_low_battery" />
+                android:src="@android:drawable/ic_menu_search" />
 
             <TextView
                 android:id="@+id/tvEstadoLinterna"
@@ -174,6 +175,7 @@
                 android:layout_marginTop="8dp"
                 android:text="Linterna: OFF"
                 android:textColor="#666666"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
