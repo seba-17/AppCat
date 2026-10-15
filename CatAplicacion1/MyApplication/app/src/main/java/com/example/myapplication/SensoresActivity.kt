@@ -2,6 +2,8 @@ package com.example.myapplication
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.hardware.camera2.CameraManager
 import android.os.Bundle
 import android.os.Handler
@@ -131,11 +133,17 @@ class SensoresActivity : AppCompatActivity() {
 
     private fun actualizarUIAmpolleta(img: ImageView, tv: TextView) {
         if (ampolletaEncendida) {
-            img.setColorFilter(Color.parseColor("#FFD600")) // Amarillo encendido
+            // Muestra el PNG con su color amarillo y bordes negros originales
+            img.clearColorFilter()
+            img.alpha = 1.0f
             tv.text = "Ampolleta: ON"
             tv.setTextColor(Color.parseColor("#F57F17"))
         } else {
-            img.setColorFilter(Color.parseColor("#9E9E9E")) // Gris apagado
+            // Muestra el PNG en escala de grises (blanco y negro) sin perder los bordes
+            val matrix = ColorMatrix()
+            matrix.setSaturation(0f)
+            img.colorFilter = ColorMatrixColorFilter(matrix)
+            img.alpha = 0.55f
             tv.text = "Ampolleta: OFF"
             tv.setTextColor(Color.parseColor("#666666"))
         }
@@ -162,11 +170,17 @@ class SensoresActivity : AppCompatActivity() {
 
     private fun actualizarUILinterna(img: ImageView, tv: TextView) {
         if (linternaEncendida) {
-            img.setColorFilter(Color.parseColor("#FFD600"))
+            // Muestra el PNG con su color amarillo y bordes negros originales
+            img.clearColorFilter()
+            img.alpha = 1.0f
             tv.text = "Linterna: ON"
             tv.setTextColor(Color.parseColor("#F57F17"))
         } else {
-            img.setColorFilter(Color.parseColor("#9E9E9E"))
+            // Muestra el PNG en escala de grises (blanco y negro) sin perder los bordes
+            val matrix = ColorMatrix()
+            matrix.setSaturation(0f)
+            img.colorFilter = ColorMatrixColorFilter(matrix)
+            img.alpha = 0.55f
             tv.text = "Linterna: OFF"
             tv.setTextColor(Color.parseColor("#666666"))
         }
