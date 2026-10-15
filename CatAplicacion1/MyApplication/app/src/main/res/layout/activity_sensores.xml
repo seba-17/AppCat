@@ -113,7 +113,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Botones Interactivos: Estilo Tarjeta con Ampolleta y Linterna -->
+    <!-- Botones Interactivos: Ampolleta y Linterna -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -135,9 +135,11 @@
 
             <ImageView
                 android:id="@+id/imgAmpolleta"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:src="@android:drawable/ic_menu_manage" />
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ampolleta" />
 
             <TextView
                 android:id="@+id/tvEstadoAmpolleta"
@@ -164,9 +166,11 @@
 
             <ImageView
                 android:id="@+id/imgLinterna"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:src="@android:drawable/ic_menu_search" />
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_linterna" />
 
             <TextView
                 android:id="@+id/tvEstadoLinterna"
