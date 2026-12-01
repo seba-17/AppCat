@@ -14,15 +14,26 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Descomprimir proyecto si esta en ZIP
+      - name: Descomprimir y reemplazar proyecto anterior
         run: |
+          CAMBIOS=0
           if ls *.zip 1> /dev/null 2>&1; then
+            rm -rf CatAplicacion1 AppCat-Condominio-IoT
             unzip -o "*.zip"
             rm -f *.zip
+            CAMBIOS=1
+          fi
+          if [ -d "AppCat-Condominio-IoT/CatAplicacion1" ]; then
+            rm -rf CatAplicacion1
+            mv AppCat-Condominio-IoT/CatAplicacion1 ./CatAplicacion1
+            rm -rf AppCat-Condominio-IoT
+            CAMBIOS=1
+          fi
+          if [ "$CAMBIOS" -eq 1 ]; then
             git config user.name "seba-17"
             git config user.email "sebastian.ibaceta@inacapmail.cl"
-            git add .
-            git commit -m "Descomprimir proyecto MyApplication" || true
+            git add -A
+            git commit -m "Actualizar proyecto a Control de Acceso Condominio IoT" || true
             git push || true
           fi
 
@@ -45,6 +56,5 @@ jobs:
       - name: Subir APK listo para descargar
         uses: actions/upload-artifact@v4
         with:
-          name: CatAplicacion-Debug-APK
+          name: CatAplicacion-Condominio-Debug-APK
           path: "**/build/outputs/apk/debug/*.apk"
-          
