@@ -9,9 +9,9 @@ import java.util.regex.Pattern
 
 object Validaciones {
     private val EMAIL_PATTERN = Pattern.compile(
-        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,6}$"
+        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[a-zA-Z]{2,6}$"
     )
-    private val CODIGO_RFID_PATTERN = Pattern.compile("^[A-Za-z0-9:\-_]{4,32}$")
+    private val CODIGO_RFID_PATTERN = Pattern.compile("^[A-Za-z0-9:\\-_]{4,32}$")
 
     fun esEmailValido(email: String): Boolean = EMAIL_PATTERN.matcher(email).matches()
 
@@ -21,7 +21,7 @@ object Validaciones {
 
     fun normalizarTexto(texto: String): String {
         val normalizado = Normalizer.normalize(texto.lowercase(), Normalizer.Form.NFD)
-        return Regex("\p{InCombiningDiacriticalMarks}+").replace(normalizado, "")
+        return Regex("\\p{InCombiningDiacriticalMarks}+").replace(normalizado, "")
     }
 }
 

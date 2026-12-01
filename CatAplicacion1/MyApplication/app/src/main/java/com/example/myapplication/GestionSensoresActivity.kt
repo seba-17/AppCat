@@ -83,34 +83,36 @@ class GestionSensoresActivity : AppCompatActivity() {
         val req = StringRequest(
             Request.Method.GET, url,
             { response ->
-                if (isFinishing || isDestroyed) return@StringRequest
-                try {
-                    val arr = JSONArray(response)
-                    listaCompleta.clear()
-                    for (i in 0 until arr.length()) {
-                        val obj = arr.getJSONObject(i)
-                        listaCompleta.add(
-                            SensorRfid(
-                                idSensor = obj.optInt("id_sensor", 0),
-                                codigoSensor = obj.optString("codigo_sensor", ""),
-                                estado = obj.optString("estado", "INACTIVO").uppercase(),
-                                tipo = obj.optString("tipo", "Tarjeta"),
-                                idDepartamento = obj.optInt("id_departamento", UserSession.idDepartamento),
-                                idUsuario = obj.optInt("id_usuario", 0),
-                                nombreUsuario = obj.optString("nombre_usuario", "Residente"),
-                                fechaAlta = obj.optString("fecha_alta", "--"),
-                                fechaBaja = obj.optString("fecha_baja", "")
+                if (!isFinishing && !isDestroyed) {
+                    try {
+                        val arr = JSONArray(response)
+                        listaCompleta.clear()
+                        for (i in 0 until arr.length()) {
+                            val obj = arr.getJSONObject(i)
+                            listaCompleta.add(
+                                SensorRfid(
+                                    idSensor = obj.optInt("id_sensor", 0),
+                                    codigoSensor = obj.optString("codigo_sensor", ""),
+                                    estado = obj.optString("estado", "INACTIVO").uppercase(),
+                                    tipo = obj.optString("tipo", "Tarjeta"),
+                                    idDepartamento = obj.optInt("id_departamento", UserSession.idDepartamento),
+                                    idUsuario = obj.optInt("id_usuario", 0),
+                                    nombreUsuario = obj.optString("nombre_usuario", "Residente"),
+                                    fechaAlta = obj.optString("fecha_alta", "--"),
+                                    fechaBaja = obj.optString("fecha_baja", "")
+                                )
                             )
-                        )
+                        }
+                        filtrarSensores()
+                    } catch (e: Exception) {
+                        AlertaHelper.mostrarError(this, "Error de Datos", "No se pudo leer la lista de sensores desde AWS.")
                     }
-                    filtrarSensores()
-                } catch (e: Exception) {
-                    AlertaHelper.mostrarError(this, "Error de Datos", "No se pudo leer la lista de sensores desde AWS.")
                 }
             },
             { _ ->
-                if (isFinishing || isDestroyed) return@StringRequest
-                AlertaHelper.mostrarError(this, "Error de Red", "No se pudo conectar con AWS para listar sensores.")
+                if (!isFinishing && !isDestroyed) {
+                    AlertaHelper.mostrarError(this, "Error de Red", "No se pudo conectar con AWS para listar sensores.")
+                }
             }
         )
         queue.add(req)

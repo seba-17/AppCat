@@ -81,32 +81,34 @@ class GestionUsuariosActivity : AppCompatActivity() {
         val req = StringRequest(
             Request.Method.GET, url,
             { response ->
-                if (isFinishing || isDestroyed) return@StringRequest
-                try {
-                    val arr = JSONArray(response)
-                    listaCompleta.clear()
-                    for (i in 0 until arr.length()) {
-                        val obj = arr.getJSONObject(i)
-                        listaCompleta.add(
-                            UsuarioCondominio(
-                                idUsuario = obj.optInt("id_usuario", 0),
-                                nombre = obj.optString("nombre", ""),
-                                email = obj.optString("email", ""),
-                                rol = obj.optString("rol", "OPERADOR").uppercase(),
-                                estado = obj.optString("estado", "ACTIVO").uppercase(),
-                                idDepartamento = obj.optInt("id_departamento", UserSession.idDepartamento),
-                                otrosDatos = obj.optString("otros_datos", "")
+                if (!isFinishing && !isDestroyed) {
+                    try {
+                        val arr = JSONArray(response)
+                        listaCompleta.clear()
+                        for (i in 0 until arr.length()) {
+                            val obj = arr.getJSONObject(i)
+                            listaCompleta.add(
+                                UsuarioCondominio(
+                                    idUsuario = obj.optInt("id_usuario", 0),
+                                    nombre = obj.optString("nombre", ""),
+                                    email = obj.optString("email", ""),
+                                    rol = obj.optString("rol", "OPERADOR").uppercase(),
+                                    estado = obj.optString("estado", "ACTIVO").uppercase(),
+                                    idDepartamento = obj.optInt("id_departamento", UserSession.idDepartamento),
+                                    otrosDatos = obj.optString("otros_datos", "")
+                                )
                             )
-                        )
+                        }
+                        filtrarUsuarios()
+                    } catch (e: Exception) {
+                        AlertaHelper.mostrarError(this, "Error de Datos", "No se pudo interpretar el listado de usuarios.")
                     }
-                    filtrarUsuarios()
-                } catch (e: Exception) {
-                    AlertaHelper.mostrarError(this, "Error de Datos", "No se pudo interpretar el listado de usuarios.")
                 }
             },
             { _ ->
-                if (isFinishing || isDestroyed) return@StringRequest
-                AlertaHelper.mostrarError(this, "Error de Red", "No se pudo consultar usuarios en AWS.")
+                if (!isFinishing && !isDestroyed) {
+                    AlertaHelper.mostrarError(this, "Error de Red", "No se pudo consultar usuarios en AWS.")
+                }
             }
         )
         queue.add(req)

@@ -31,7 +31,7 @@ class HistorialAccesosActivity : AppCompatActivity() {
 
     private val listaCompleta = mutableListOf<EventoAcceso>()
     private val listaFiltrada = mutableListOf<EventoAcceso>()
-    private var filtroResultado: String = "TODOS" // TODOS, PERMITIDO, DENEGADO
+    private var filtroResultado: String = "TODOS"
 
     private val handler = Handler(Looper.getMainLooper())
     private val autoRefreshRunnable = object : Runnable {
@@ -89,35 +89,37 @@ class HistorialAccesosActivity : AppCompatActivity() {
         val req = StringRequest(
             Request.Method.GET, url,
             { response ->
-                if (isFinishing || isDestroyed) return@StringRequest
-                try {
-                    val arr = JSONArray(response)
-                    listaCompleta.clear()
-                    for (i in 0 until arr.length()) {
-                        val obj = arr.getJSONObject(i)
-                        listaCompleta.add(
-                            EventoAcceso(
-                                idEvento = obj.optInt("id_evento", 0),
-                                idSensor = obj.optInt("id_sensor", 0),
-                                codigoSensor = obj.optString("codigo_sensor", "App Móvil"),
-                                tipoSensor = obj.optString("tipo_sensor", "Sistema"),
-                                idUsuario = obj.optInt("id_usuario", 0),
-                                nombreUsuario = obj.optString("nombre_usuario", "Desconocido"),
-                                tipoEvento = obj.optString("tipo_evento", "EVENTO"),
-                                fechaHora = obj.optString("fecha_hora", "--"),
-                                resultado = obj.optString("resultado", "DENEGADO").uppercase()
+                if (!isFinishing && !isDestroyed) {
+                    try {
+                        val arr = JSONArray(response)
+                        listaCompleta.clear()
+                        for (i in 0 until arr.length()) {
+                            val obj = arr.getJSONObject(i)
+                            listaCompleta.add(
+                                EventoAcceso(
+                                    idEvento = obj.optInt("id_evento", 0),
+                                    idSensor = obj.optInt("id_sensor", 0),
+                                    codigoSensor = obj.optString("codigo_sensor", "App Móvil"),
+                                    tipoSensor = obj.optString("tipo_sensor", "Sistema"),
+                                    idUsuario = obj.optInt("id_usuario", 0),
+                                    nombreUsuario = obj.optString("nombre_usuario", "Desconocido"),
+                                    tipoEvento = obj.optString("tipo_evento", "EVENTO"),
+                                    fechaHora = obj.optString("fecha_hora", "--"),
+                                    resultado = obj.optString("resultado", "DENEGADO").uppercase()
+                                )
                             )
-                        )
+                        }
+                        aplicarFiltros()
+                        tvEstadoCarga.text = "🟢 ${listaCompleta.size} evento(s) sincronizado(s) desde AWS"
+                    } catch (e: Exception) {
+                        tvEstadoCarga.text = "⚠️ No se pudo interpretar la lista de eventos"
                     }
-                    aplicarFiltros()
-                    tvEstadoCarga.text = "🟢 ${listaCompleta.size} evento(s) sincronizado(s) desde AWS"
-                } catch (e: Exception) {
-                    tvEstadoCarga.text = "⚠️ No se pudo interpretar la lista de eventos"
                 }
             },
             { _ ->
-                if (isFinishing || isDestroyed) return@StringRequest
-                tvEstadoCarga.text = "🔴 Error al consultar historial en AWS"
+                if (!isFinishing && !isDestroyed) {
+                    tvEstadoCarga.text = "🔴 Error al consultar historial en AWS"
+                }
             }
         )
         queue.add(req)

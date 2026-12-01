@@ -73,27 +73,26 @@ class LoginActivity : AppCompatActivity() {
                             "Usuario $estadoUsu",
                             "Su cuenta se encuentra en estado $estadoUsu. Contacte al administrador de su departamento."
                         )
-                        return@JsonObjectRequest
-                    }
+                    } else {
+                        UserSession.idUsuario = response.optInt("id_usuario", 0)
+                        UserSession.nombre = response.optString("nombre", email)
+                        UserSession.email = response.optString("email", email)
+                        UserSession.rol = response.optString("rol", "OPERADOR").uppercase()
+                        UserSession.estado = estadoUsu
+                        UserSession.idDepartamento = response.optInt("id_departamento", 0)
+                        UserSession.numeroDepto = response.optString("numero_depto", "")
+                        UserSession.torre = response.optString("torre", "")
+                        UserSession.otrosDatos = response.optString("otros_datos", "")
 
-                    UserSession.idUsuario = response.optInt("id_usuario", 0)
-                    UserSession.nombre = response.optString("nombre", email)
-                    UserSession.email = response.optString("email", email)
-                    UserSession.rol = response.optString("rol", "OPERADOR").uppercase()
-                    UserSession.estado = estadoUsu
-                    UserSession.idDepartamento = response.optInt("id_departamento", 0)
-                    UserSession.numeroDepto = response.optString("numero_depto", "")
-                    UserSession.torre = response.optString("torre", "")
-                    UserSession.otrosDatos = response.optString("otros_datos", "")
-
-                    val etiquetaRol = if (UserSession.esAdministrador()) "Administrador" else "Operador"
-                    AlertaHelper.mostrarExito(
-                        this,
-                        "¡Bienvenido!",
-                        "Ingreso exitoso como $etiquetaRol (${UserSession.descripcionDepartamento()})."
-                    ) {
-                        startActivity(Intent(this, MainActivity::class.java))
-                        finish()
+                        val etiquetaRol = if (UserSession.esAdministrador()) "Administrador" else "Operador"
+                        AlertaHelper.mostrarExito(
+                            this,
+                            "¡Bienvenido!",
+                            "Ingreso exitoso como $etiquetaRol (${UserSession.descripcionDepartamento()})."
+                        ) {
+                            startActivity(Intent(this, MainActivity::class.java))
+                            finish()
+                        }
                     }
                 } else {
                     AlertaHelper.mostrarError(
