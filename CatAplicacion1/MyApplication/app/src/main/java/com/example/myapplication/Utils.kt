@@ -1,27 +1,39 @@
 package com.example.myapplication
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import cn.pedant.SweetAlert.SweetAlertDialog
 import java.text.Normalizer
 import java.util.regex.Pattern
 
 object Validaciones {
     private val EMAIL_PATTERN = Pattern.compile(
-        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[a-zA-Z]{2,6}$"
+        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,6}$"
     )
-    // Mínimo 8 caracteres, 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial
-    private val PASSWORD_PATTERN = Pattern.compile(
-        "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!._\\-*])(?=\\S+$).{8,}$"
-    )
+    private val CODIGO_RFID_PATTERN = Pattern.compile("^[A-Za-z0-9:\-_]{4,32}$")
 
     fun esEmailValido(email: String): Boolean = EMAIL_PATTERN.matcher(email).matches()
-    fun esClaveRobusta(clave: String): Boolean = PASSWORD_PATTERN.matcher(clave).matches()
-    fun soloLetras(texto: String): Boolean = texto.matches(Regex("^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$"))
 
-    // Elimina tildes/acentos y pasa a minúsculas para búsquedas insensibles (Criterio 4)
+    fun esClaveValida(clave: String): Boolean = clave.length >= 6
+
+    fun esCodigoSensorValido(codigo: String): Boolean = CODIGO_RFID_PATTERN.matcher(codigo.trim()).matches()
+
     fun normalizarTexto(texto: String): String {
         val normalizado = Normalizer.normalize(texto.lowercase(), Normalizer.Form.NFD)
-        return Regex("\\p{InCombiningDiacriticalMarks}+").replace(normalizado, "")
+        return Regex("\p{InCombiningDiacriticalMarks}+").replace(normalizado, "")
+    }
+}
+
+object NetworkUtils {
+    fun hayInternet(context: Context): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = cm.activeNetwork ?: return false
+        val capabilities = cm.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
     }
 }
 

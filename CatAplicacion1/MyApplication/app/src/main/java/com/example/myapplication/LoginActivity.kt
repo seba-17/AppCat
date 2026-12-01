@@ -13,114 +13,105 @@ import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
 
 class LoginActivity : AppCompatActivity() {
-    private lateinit var datos: RequestQueue
-    private lateinit var dbHelper: ConexionDbHelper
+    private lateinit var queue: RequestQueue
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        SyncManager.iniciarMonitoreoRed(this)
-        datos = Volley.newRequestQueue(this)
-        dbHelper = ConexionDbHelper(this)
+        queue = Volley.newRequestQueue(this)
 
         val etUsuario = findViewById<EditText>(R.id.etUsuario)
         val etClave = findViewById<EditText>(R.id.etClave)
         val btnIngresar = findViewById<Button>(R.id.btnIngresar)
-        val tvRegistrar = findViewById<TextView>(R.id.tvRegistrar)
-        val tvOlvideClave = findViewById<TextView>(R.id.tvOlvideClave)
+        val tvEstadoServidor = findViewById<TextView>(R.id.tvEstadoServidorLogin)
+
+        tvEstadoServidor.text = if (NetworkUtils.hayInternet(this)) {
+            "🟢 Servidor AWS: ${ApiConfig.AWS_IP}"
+        } else {
+            "🔴 Sin conexión a Internet"
+        }
 
         btnIngresar.setOnClickListener {
-            val user = etUsuario.text.toString().trim()
+            val email = etUsuario.text.toString().trim()
             val pass = etClave.text.toString().trim()
 
-            if (user.isEmpty() || pass.isEmpty()) {
-                AlertaHelper.mostrarAdvertencia(this, "Campos Vacíos", "Todos los campos son obligatorios.")
+            if (email.isEmpty() || pass.isEmpty()) {
+                AlertaHelper.mostrarAdvertencia(this, "Campos Vacíos", "Ingrese su correo y contraseña.")
                 return@setOnClickListener
             }
-            if (!Validaciones.esEmailValido(user)) {
+            if (!Validaciones.esEmailValido(email)) {
                 AlertaHelper.mostrarError(this, "Formato Inválido", "Ingrese un correo electrónico válido.")
+                return@setOnClickListener
+            }
+            if (!NetworkUtils.hayInternet(this)) {
+                AlertaHelper.mostrarError(this, "Sin Conexión", "Se requiere conexión a Internet para autenticarse con AWS.")
                 return@setOnClickListener
             }
 
             btnIngresar.isEnabled = false
-
-            if (SyncManager.hayInternet(this)) {
-                consultarDatosAWS(user, pass, btnIngresar)
-            } else {
-                autenticarLocalSQLite(user, pass, btnIngresar)
-            }
-        }
-
-        tvRegistrar.setOnClickListener {
-            val intent = Intent(this, RegistroActivity::class.java)
-            intent.putExtra("ORIGEN", "LOGIN")
-            startActivity(intent)
-        }
-
-        tvOlvideClave.setOnClickListener {
-            startActivity(Intent(this, RecuperarClaveActivity::class.java))
+            autenticarEnAWS(email, pass, btnIngresar)
         }
     }
 
-    private fun consultarDatosAWS(usu: String, pass: String, btn: Button) {
+    private fun autenticarEnAWS(email: String, pass: String, btn: Button) {
         val url = Uri.parse(ApiConfig.URL_LOGIN).buildUpon()
-            .appendQueryParameter("usu", usu)
+            .appendQueryParameter("email", email)
             .appendQueryParameter("pass", pass)
             .build().toString()
 
-        val request = JsonObjectRequest(Request.Method.GET, url, null,
+        val request = JsonObjectRequest(
+            Request.Method.GET, url, null,
             { response ->
                 btn.isEnabled = true
-                when (response.optString("estado", "0")) {
-                    "1" -> {
-                        AlertaHelper.mostrarExito(this, "¡Bienvenido!", "Autenticación exitosa.") {
-                            startActivity(Intent(this, MainActivity::class.java))
-                            finish()
-                        }
-                    }
-                    "bloqueado" -> {
+                val estadoResp = response.optString("estado", "error").lowercase()
+                if (estadoResp == "ok" || estadoResp == "1") {
+                    val estadoUsu = response.optString("estado_usuario", "ACTIVO").uppercase()
+                    if (estadoUsu != "ACTIVO") {
                         AlertaHelper.mostrarError(
                             this,
-                            "Cuenta Bloqueada",
-                            response.optString("mensaje", "Su cuenta está bloqueada por recuperación de contraseña.")
+                            "Usuario $estadoUsu",
+                            "Su cuenta se encuentra en estado $estadoUsu. Contacte al administrador de su departamento."
                         )
+                        return@JsonObjectRequest
                     }
-                    else -> {
-                        AlertaHelper.mostrarError(
-                            this,
-                            "Acceso Denegado",
-                            response.optString("mensaje", "Credenciales incorrectas.")
-                        )
+
+                    UserSession.idUsuario = response.optInt("id_usuario", 0)
+                    UserSession.nombre = response.optString("nombre", email)
+                    UserSession.email = response.optString("email", email)
+                    UserSession.rol = response.optString("rol", "OPERADOR").uppercase()
+                    UserSession.estado = estadoUsu
+                    UserSession.idDepartamento = response.optInt("id_departamento", 0)
+                    UserSession.numeroDepto = response.optString("numero_depto", "")
+                    UserSession.torre = response.optString("torre", "")
+                    UserSession.otrosDatos = response.optString("otros_datos", "")
+
+                    val etiquetaRol = if (UserSession.esAdministrador()) "Administrador" else "Operador"
+                    AlertaHelper.mostrarExito(
+                        this,
+                        "¡Bienvenido!",
+                        "Ingreso exitoso como $etiquetaRol (${UserSession.descripcionDepartamento()})."
+                    ) {
+                        startActivity(Intent(this, MainActivity::class.java))
+                        finish()
                     }
+                } else {
+                    AlertaHelper.mostrarError(
+                        this,
+                        "Acceso Denegado",
+                        response.optString("mensaje", "Correo o contraseña incorrectos.")
+                    )
                 }
             },
             { _ ->
                 btn.isEnabled = true
-                autenticarLocalSQLite(usu, pass, btn)
+                AlertaHelper.mostrarError(
+                    this,
+                    "Error de Conexión",
+                    "No se pudo conectar con la API en AWS (${ApiConfig.AWS_IP})."
+                )
             }
         )
-        datos.add(request)
-    }
-
-    private fun autenticarLocalSQLite(usu: String, pass: String, btn: Button) {
-        btn.isEnabled = true
-        val usuariosLocales = dbHelper.obtenerUsuariosLocales()
-        val encontrado = usuariosLocales.find { it.email.equals(usu, ignoreCase = true) }
-
-        if (encontrado == null || encontrado.clave != pass) {
-            AlertaHelper.mostrarError(this, "Modo Sin Conexión", "Credenciales incorrectas en la base de datos local SQLite.")
-        } else if (encontrado.estado == 0) {
-            AlertaHelper.mostrarError(this, "Cuenta Bloqueada", "Esta cuenta se encuentra bloqueada temporalmente.")
-        } else {
-            AlertaHelper.mostrarExito(
-                this,
-                "Modo Offline (SQLite)",
-                "Sin conexión a Internet. Ingresando con datos locales almacenados en el teléfono."
-            ) {
-                startActivity(Intent(this, MainActivity::class.java))
-                finish()
-            }
-        }
+        queue.add(request)
     }
 }

@@ -2,11 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permisos de Internet, Conectividad y Linterna -->
+    <!-- Permisos de Internet y Estado de Red para conexión con AWS -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.FLASHLIGHT" />
-    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -29,15 +27,13 @@
         </activity>
 
         <activity android:name=".LoginActivity" />
-        <activity android:name=".RecuperarClaveActivity" />
-        <activity android:name=".CrearClaveActivity" />
-        <activity android:name=".RegistroActivity" />
         <activity android:name=".MainActivity" />
-        <activity android:name=".MenuGestionUsuariosActivity" />
-        <activity android:name=".ListarUsuariosActivity" />
+        <activity android:name=".ControlBarreraActivity" />
+        <activity android:name=".HistorialAccesosActivity" />
+        <activity android:name=".GestionSensoresActivity" />
+        <activity android:name=".RegistrarSensorActivity" />
+        <activity android:name=".GestionUsuariosActivity" />
+        <activity android:name=".RegistroUsuarioActivity" />
         <activity android:name=".ModificarUsuarioActivity" />
-        <activity android:name=".SensoresActivity" />
-        <activity android:name=".DesarrolladorActivity" />
     </application>
 </manifest>
-

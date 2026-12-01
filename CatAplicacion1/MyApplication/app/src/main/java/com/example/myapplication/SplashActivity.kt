@@ -18,10 +18,9 @@ class SplashActivity : AppCompatActivity() {
         lottieCat.setAnimation("loader_cat.json")
         lottieCat.playAnimation()
 
-        // Temporizador a 7.0 segundos exactos según la pauta
         Handler(Looper.getMainLooper()).postDelayed({
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
-        }, 7000)
+        }, 2500)
     }
 }

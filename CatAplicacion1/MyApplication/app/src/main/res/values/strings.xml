@@ -1,10 +1,7 @@
 <resources>
-    <string name="app_name">My Application</string>
-    <string name="login_title">Iniciar Sesión</string>
+    <string name="app_name">CatAplicación IoT</string>
+    <string name="login_title">Control de Acceso Condominio</string>
     <string name="email_label">Correo Electrónico</string>
     <string name="password_label">Contraseña</string>
-    <string name="login_button">Entrar</string>
-    <string name="error_empty_fields">Por favor, rellena todos los campos</string>
-    <string name="error_invalid_email">Formato de correo no válido</string>
-    <string name="login_success">¡Bienvenido!</string>
+    <string name="login_button">Ingresar</string>
 </resources>

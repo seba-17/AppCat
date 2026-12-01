@@ -2,8 +2,11 @@ package com.example.myapplication
 
 import android.net.Uri
 import android.os.Bundle
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Spinner
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import cn.pedant.SweetAlert.SweetAlertDialog
 import com.android.volley.Request
@@ -11,144 +14,139 @@ import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
 
 class ModificarUsuarioActivity : AppCompatActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (!UserSession.esAdministrador()) {
+            AlertaHelper.mostrarError(this, "Acceso Denegado", "Solo el Administrador puede modificar o eliminar usuarios.")
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_modificar_usuario)
 
-        val etNom = findViewById<EditText>(R.id.etModNombres)
-        val etApe = findViewById<EditText>(R.id.etModApellidos)
+        val user = RepositorioApp.usuarioSeleccionado
+        if (user == null) {
+            finish()
+            return
+        }
+
+        val tvRol = findViewById<TextView>(R.id.tvModRolUsuario)
+        val etNombre = findViewById<EditText>(R.id.etModNombre)
         val etEmail = findViewById<EditText>(R.id.etModEmail)
+        val etOtros = findViewById<EditText>(R.id.etModOtrosDatos)
+        val spEstado = findViewById<Spinner>(R.id.spModEstadoUsuario)
         val btnModificar = findViewById<Button>(R.id.btnModificar)
         val btnEliminar = findViewById<Button>(R.id.btnEliminar)
 
-        val queue = Volley.newRequestQueue(this)
-        val dbHelper = ConexionDbHelper(this)
-        val user = RepositorioUsuarios.usuarioSeleccionado
+        val estados = arrayOf("ACTIVO", "INACTIVO", "BLOQUEADO")
+        spEstado.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, estados)
 
-        user?.let {
-            etNom.setText(it.nombres)
-            etApe.setText(it.apellidos)
-            etEmail.setText(it.email)
-        }
+        tvRol.text = "Rol: ${user.rol} • ${UserSession.descripcionDepartamento()}"
+        etNombre.setText(user.nombre)
+        etEmail.setText(user.email)
+        etOtros.setText(if (user.otrosDatos == "null") "" else user.otrosDatos)
+
+        val idxEstado = estados.indexOf(user.estado.uppercase())
+        if (idxEstado >= 0) spEstado.setSelection(idxEstado)
+
+        val queue = Volley.newRequestQueue(this)
 
         btnModificar.setOnClickListener {
-            val idUsu = user?.id ?: return@setOnClickListener
-            val nom = etNom.text.toString().trim()
-            val ape = etApe.text.toString().trim()
+            val nombre = etNombre.text.toString().trim()
             val email = etEmail.text.toString().trim()
+            val otros = etOtros.text.toString().trim()
+            val nuevoEstado = spEstado.selectedItem.toString()
 
-            if (nom.isEmpty() || ape.isEmpty() || email.isEmpty()) {
-                AlertaHelper.mostrarAdvertencia(this, "Campos Obligatorios", "Ningún campo puede quedar vacío.")
-                return@setOnClickListener
-            }
-            if (!Validaciones.soloLetras(nom) || !Validaciones.soloLetras(ape)) {
-                AlertaHelper.mostrarError(this, "Formato Inválido", "Nombres y apellidos solo admiten letras, espacios, tildes y ñ.")
+            if (nombre.isEmpty() || email.isEmpty()) {
+                AlertaHelper.mostrarAdvertencia(this, "Campos Obligatorios", "Nombre y correo no pueden quedar vacíos.")
                 return@setOnClickListener
             }
             if (!Validaciones.esEmailValido(email)) {
                 AlertaHelper.mostrarError(this, "Email Inválido", "Ingrese un formato de correo válido.")
                 return@setOnClickListener
             }
+            if (user.idUsuario == UserSession.idUsuario && nuevoEstado != "ACTIVO") {
+                AlertaHelper.mostrarAdvertencia(this, "Acción No Permitida", "No puedes desactivar o bloquear tu propia cuenta de Administrador.")
+                return@setOnClickListener
+            }
+            if (!NetworkUtils.hayInternet(this)) {
+                AlertaHelper.mostrarError(this, "Sin Conexión", "Se requiere acceso a Internet para guardar cambios en AWS.")
+                return@setOnClickListener
+            }
 
-            if (SyncManager.hayInternet(this)) {
-                val url = Uri.parse(ApiConfig.URL_MOD_ELIM).buildUpon()
-                    .appendQueryParameter("accion", "modificar")
-                    .appendQueryParameter("id", idUsu.toString())
-                    .appendQueryParameter("nombres", nom)
-                    .appendQueryParameter("apellidos", ape)
-                    .appendQueryParameter("email", email)
-                    .build().toString()
+            val url = Uri.parse(ApiConfig.URL_USUARIOS_GESTION).buildUpon()
+                .appendQueryParameter("accion", "modificar")
+                .appendQueryParameter("id_usuario", user.idUsuario.toString())
+                .appendQueryParameter("nombre", nombre)
+                .appendQueryParameter("email", email)
+                .appendQueryParameter("otros_datos", otros)
+                .appendQueryParameter("estado", nuevoEstado)
+                .appendQueryParameter("id_departamento", UserSession.idDepartamento.toString())
+                .build().toString()
 
-                val req = JsonObjectRequest(Request.Method.GET, url, null,
-                    { response ->
-                        when (response.optString("estado")) {
-                            "ok" -> {
-                                dbHelper.modificarLocal(idUsu, nom, ape, email, sincronizado = 1, encolarSync = false)
-                                AlertaHelper.mostrarExito(this, "Actualizado", "Datos modificados correctamente.") {
-                                    finish()
-                                }
-                            }
-                            "duplicado" -> {
-                                AlertaHelper.mostrarError(this, "Correo en Uso", response.optString("mensaje"))
-                            }
-                            else -> {
-                                AlertaHelper.mostrarError(this, "Error", response.optString("mensaje", "No se pudo modificar."))
+            val req = JsonObjectRequest(
+                Request.Method.GET, url, null,
+                { response ->
+                    when (response.optString("estado").lowercase()) {
+                        "ok" -> {
+                            AlertaHelper.mostrarExito(this, "Usuario Actualizado", "Los datos y el estado del usuario fueron guardados en AWS.") {
+                                finish()
                             }
                         }
-                    },
-                    { _ ->
-                        modificarOffline(dbHelper, idUsu, nom, ape, email)
+                        "duplicado" -> {
+                            AlertaHelper.mostrarError(this, "Correo en Uso", response.optString("mensaje", "Ese correo ya pertenece a otro usuario."))
+                        }
+                        else -> {
+                            AlertaHelper.mostrarError(this, "Error", response.optString("mensaje", "No se pudo actualizar el usuario."))
+                        }
                     }
-                )
-                queue.add(req)
-            } else {
-                modificarOffline(dbHelper, idUsu, nom, ape, email)
-            }
+                },
+                { _ ->
+                    AlertaHelper.mostrarError(this, "Error de Red", "No se pudo conectar con AWS.")
+                }
+            )
+            queue.add(req)
         }
 
         btnEliminar.setOnClickListener {
-            val idUsu = user?.id ?: return@setOnClickListener
-            SweetAlertDialog(this, SweetAlertDialog.WARNING_TYPE)
-                .setTitleText("¿Estás seguro?")
-                .setContentText("Esta acción eliminará permanentemente al usuario.")
-                .setCancelText("No")
-                .setConfirmText("Sí, eliminar")
-                .setCancelClickListener { dialog -> dialog.dismissWithAnimation() }
-                .setConfirmClickListener { sDialog ->
-                    sDialog.dismissWithAnimation()
-                    if (SyncManager.hayInternet(this)) {
-                        val url = Uri.parse(ApiConfig.URL_MOD_ELIM).buildUpon()
-                            .appendQueryParameter("accion", "eliminar")
-                            .appendQueryParameter("id", idUsu.toString())
-                            .build().toString()
+            if (user.idUsuario == UserSession.idUsuario) {
+                AlertaHelper.mostrarAdvertencia(this, "Acción No Permitida", "No puedes eliminar tu propia cuenta de Administrador.")
+                return@setOnClickListener
+            }
 
-                        val req = JsonObjectRequest(Request.Method.GET, url, null,
-                            { response ->
-                                if (response.optString("estado") == "ok") {
-                                    dbHelper.eliminarLocal(idUsu, encolarSync = false)
-                                    AlertaHelper.mostrarExito(this, "Eliminado", "El usuario fue eliminado.") {
-                                        finish()
-                                    }
-                                } else {
-                                    AlertaHelper.mostrarError(this, "Error", "No se pudo eliminar en el servidor.")
+            SweetAlertDialog(this, SweetAlertDialog.WARNING_TYPE)
+                .setTitleText("¿Eliminar usuario?")
+                .setContentText("Se eliminará a ${user.nombre} del departamento.")
+                .setConfirmText("Sí, eliminar")
+                .setCancelText("Cancelar")
+                .setConfirmClickListener { dialog ->
+                    dialog.dismissWithAnimation()
+                    val url = Uri.parse(ApiConfig.URL_USUARIOS_GESTION).buildUpon()
+                        .appendQueryParameter("accion", "eliminar")
+                        .appendQueryParameter("id_usuario", user.idUsuario.toString())
+                        .appendQueryParameter("id_departamento", UserSession.idDepartamento.toString())
+                        .build().toString()
+
+                    val req = JsonObjectRequest(
+                        Request.Method.GET, url, null,
+                        { response ->
+                            if (response.optString("estado").equals("ok", ignoreCase = true)) {
+                                AlertaHelper.mostrarExito(this, "Usuario Eliminado", "El usuario fue eliminado de la base de datos.") {
+                                    finish()
                                 }
-                            },
-                            { _ ->
-                                eliminarOffline(dbHelper, idUsu)
+                            } else {
+                                AlertaHelper.mostrarError(this, "Error", response.optString("mensaje", "No se pudo eliminar el usuario."))
                             }
-                        )
-                        queue.add(req)
-                    } else {
-                        eliminarOffline(dbHelper, idUsu)
-                    }
+                        },
+                        { _ ->
+                            AlertaHelper.mostrarError(this, "Error de Red", "Error de conexión al intentar eliminar.")
+                        }
+                    )
+                    queue.add(req)
                 }
                 .show()
-        }
-    }
-
-    private fun modificarOffline(dbHelper: ConexionDbHelper, idUsu: Int, nom: String, ape: String, email: String) {
-        if (dbHelper.existeUsuarioDuplicadoLocal(nom, ape, email, excluirId = idUsu)) {
-            AlertaHelper.mostrarError(this, "Correo Duplicado", "El correo ya pertenece a otro usuario registrado localmente.")
-            return
-        }
-        dbHelper.modificarLocal(idUsu, nom, ape, email, sincronizado = 0, encolarSync = true)
-        AlertaHelper.mostrarExito(
-            this,
-            "Modificado en SQLite (Offline)",
-            "Cambio guardado localmente y marcado como pendiente de sincronización."
-        ) {
-            finish()
-        }
-    }
-
-    private fun eliminarOffline(dbHelper: ConexionDbHelper, idUsu: Int) {
-        dbHelper.eliminarLocal(idUsu, encolarSync = true)
-        AlertaHelper.mostrarExito(
-            this,
-            "Eliminado en SQLite (Offline)",
-            "El registro se eliminó localmente y se sincronizará con MySQL al recuperar conexión."
-        ) {
-            finish()
         }
     }
 }
