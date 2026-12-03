@@ -2,7 +2,7 @@ package com.example.myapplication
 
 object ApiConfig {
     // IP pública de tu instancia AWS EC2
-    const val AWS_IP = "52.200.246.105"
+    const val AWS_IP = "34.231.226.146"
     const val BASE_URL = "http://$AWS_IP"
 
     // Endpoints de la API REST en AWS para el Control de Acceso Condominio IoT
